@@ -10,6 +10,7 @@ import UiImage from '../components/ui/ui-image/UiImage.vue'
 import CaseCarousel from '../components/ui/CaseCarousel.vue'
 import LogoIcon from '../components/icons/LogoIcon.vue'
 import { caseLayouts } from '../data/case-layouts'
+import { contrastingText } from '../utils/contrast'
 
 const props=defineProps<{previewProject?:SettingsType['projects'][number]['items'][number];previewLanguage?:string}>()
 const emit=defineEmits<{selectBlock:[id:string]}>()
@@ -43,7 +44,7 @@ const changeAppColor=(background='inherit',color='inherit')=>{const app=props.pr
 const adjacent=(direction:-1|1)=>{if(!projects.value)return;for(let i=currentIndex.value+direction;i>=0&&i<projects.value.items.length;i+=direction){if(projects.value.items[i].rules.details&&!projects.value.items[i].rules.nda)return{project:projects.value.items[i],index:i}}}
 const previousProject=computed(()=>adjacent(-1)),nextProject=computed(()=>adjacent(1))
 const isLightBackground=computed(()=>{const hex=currentProject.value?.details.theme.background||'#000000';const raw=hex.replace('#','');const normalized=raw.length===3?raw.split('').map(char=>char+char).join(''):raw;if(!/^[0-9a-f]{6}$/i.test(normalized))return false;const [r,g,b]=[0,2,4].map(offset=>parseInt(normalized.slice(offset,offset+2),16)/255).map(value=>value<=.04045?value/12.92:((value+.055)/1.055)**2.4);return .2126*r+.7152*g+.0722*b>.45})
-const accentText=computed(()=>{const raw=(currentProject.value?.details.theme.accentColor||editorial.value?.accent||'#777').replace('#','');const hex=raw.length===3?raw.split('').map(c=>c+c).join(''):raw;if(!/^[0-9a-f]{6}$/i.test(hex))return '#fff';const [r,g,b]=[0,2,4].map(i=>parseInt(hex.slice(i,i+2),16)/255).map(c=>c<=.04045?c/12.92:((c+.055)/1.055)**2.4);return .2126*r+.7152*g+.0722*b>.179?'#111':'#fff'})
+const accentText=computed(()=>contrastingText(currentProject.value?.details.theme.accentColor||editorial.value?.accent||'#777'))
 const load=()=>{if(props.previewProject){currentProject.value=props.previewProject;return}projects.value=getData('projects') as SettingsType['projects'][number];const id=projectIndex(String(route.params.id)),project=projects.value.items[id],hasNdaAccess=!project?.rules.nda||sessionStorage.getItem(`nda-access:${languageIso()}:${id}`)==='granted';if(Number.isInteger(id)&&project?.rules.details&&hasNdaAccess){currentIndex.value=id;currentProject.value=project;if(route.path!==projectPath(id))router.replace(projectPath(id))}else{currentProject.value=undefined;router.replace('/works')}}
 watch(()=>[route.params.id,props.previewProject],load,{immediate:true,deep:true});
 const applyTheme=()=>{
@@ -58,7 +59,7 @@ watch(()=>currentProject.value?.details.theme,applyTheme,{flush:'post'});
 <template>
   <main v-if="currentProject" class="case" :class="{'case--light-background':isLightBackground}" :style="{backgroundColor:currentProject.details.theme.background||'#000',color:currentProject.details.theme.textColor||'#fff','--accent':currentProject.details.theme.accentColor||editorial?.accent||'#777','--accent-text':accentText,'--case-background':currentProject.details.theme.background||'#000'}">
     <section class="case-hero contained" @click="props.previewProject&&emit('selectBlock','hero')">
-      <h1 class="case-title" :class="{'case-title--accessible':!(currentProject.rules.showTitle??Boolean(currentProject.info.logo))}"><img v-if="(currentProject.rules.showTitle??Boolean(currentProject.info.logo))&&currentProject.info.logo" class="case-logo" :src="resolveMediaUrl(currentProject.info.logo)" :alt="currentProject.info.title"><span v-else>{{currentProject.info.title}}</span></h1>
+      <h1 class="case-title" :class="{'case-title--accessible':!currentProject.info.logo&&!currentProject.rules.showTitle}"><img v-if="currentProject.info.logo" class="case-logo" :src="resolveMediaUrl(currentProject.info.logo)" :alt="currentProject.info.title"><span v-else>{{currentProject.info.title}}</span></h1>
       <p v-if="currentProject.details.content[0]" class="case-description" v-html="richText(currentProject.details.content[0].text)"/>
       <div v-if="currentProject.info.year || caseTags.length || projectLink" class="case-tags"><span v-if="currentProject.info.year" class="case-tag--accent">{{currentProject.info.year}}</span><span v-for="(tag,index) in caseTags" :key="tag" :class="{'case-tag--accent':index===0}">{{tag}}</span><a v-if="projectLink" class="case-tag-link" :href="projectLink" target="_blank" rel="noopener noreferrer">{{languageIso()==='ru'?'На сайт':languageIso()==='sr'?'Веб-сајт':'Website'}}<i aria-hidden="true"/></a></div>
     </section>

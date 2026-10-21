@@ -30,7 +30,7 @@ export const uploadMedia = (file: File, onProgress?: (percent:number)=>void): Pr
   request.onerror = () => reject(new Error('Соединение прервано. Повторите загрузку.'));
   request.ontimeout = () => reject(new Error('Время загрузки истекло. Повторите попытку.'));
   request.onload = () => {
-    try { const result = JSON.parse(request.responseText); if(request.status >= 200 && request.status < 300 && result.link) resolve(result.link); else reject(new Error(result.message || `Ошибка загрузки (${request.status})`)); }
+    try { const result = JSON.parse(request.responseText); if(request.status >= 200 && request.status < 300 && result.link) resolve(result.link.startsWith('/media/') ? `${baseUrl}/api${result.link}` : result.link); else reject(new Error(result.message || `Ошибка загрузки (${request.status})`)); }
     catch { reject(new Error('Сервер вернул некорректный ответ')); }
   };
   const body = new FormData(); body.append('file',file); request.send(body);
