@@ -1,0 +1,140 @@
+<script setup lang="ts">
+import { onMounted, onUnmounted, ref } from 'vue';
+import { getLanguageIso } from '../utils/api';
+import { applyCharleroiLanguage, initializeCharleroi } from './charleroi-demo';
+
+const casePage = ref<HTMLElement>();
+const locale = getLanguageIso() === 'ru' ? 'ru' : 'en';
+let cleanup: (() => void) | undefined;
+
+onMounted(() => {
+  if (!casePage.value) return;
+  applyCharleroiLanguage(casePage.value, locale);
+  cleanup = initializeCharleroi(casePage.value, locale);
+});
+
+onUnmounted(() => cleanup?.());
+</script>
+
+<template>
+<main ref="casePage" class="charleroi-case frame" :lang="locale">
+    <div class="wordmark">
+      <h1 lang="ru"><img src="/assets/charleroi/wordmark.svg" alt="Шарлеруа" width="770" height="277"></h1>
+      <p class="display face-regular" lang="en">Charleroi</p>
+    </div>
+    <p class="copy intro">Charleroi — узкий акцидентный гротеск с плотным, динамичным рисунком. Его характер строится на высоких пропорциях, широких штрихах и формах, в которых прямые углы соседствуют с мягкими скруглениями. Особенно хорошо эти детали видны в крупном наборе, когда слово занимает всю ширину афиши, а номер — почти всю спину джерси.</p>
+    <figure class="specimen-jersey">
+      <img src="/assets/charleroi/specimen-jersey.png" width="1024" height="683" alt="Футболист на стадионе в чёрном джерси с надписью Charleroi и номером 11" fetchpriority="high">
+    </figure>
+    <p class="copy">В основе Charleroi лежит идея движения. Уже в прямом начертании узкие буквы задают быстрый ритм, а наклон меняет направление всего набора. Общие пропорции и характер штрихов связывают латиницу и кириллицу. Этот же рисунок продолжается в цифрах, которые могут стать главным элементом композиции.</p>
+    <div class="gallery">
+      <figure><img src="/assets/charleroi/specimen-poster.png" width="979" height="1240" alt="Красная афиша Yousuke Yukimatsu с вертикальным набором Charleroi" loading="lazy"></figure>
+      <figure><img src="/assets/charleroi/specimen-languages.png" width="979" height="1241" alt="Образцы набора на разных языках над фасадом ратуши" loading="lazy"></figure>
+    </div>
+    <p class="copy">В семействе три статических начертания — Regular, Slanted и Backslanted. В вариативной версии толщину можно менять от 350 до 600, а наклон — до десяти градусов в каждую сторону. Так можно подобрать рисунок под конкретное слово, номер или логотип и сохранить общий характер шрифта в разных материалах.</p>
+    <section class="demo" id="tester" aria-labelledby="tester-title">
+      <h2 class="sr-only" id="tester-title">Интерактивное демо шрифта</h2>
+      <div class="demo-bar">
+        <div data-slot="tabs-list" class="tabs demo-tabs" role="tablist" aria-label="Режим демо">
+          <button type="button" class="tab" id="demo-type-tab" role="tab" aria-selected="true" aria-controls="demo-type">Тестер</button>
+          <button type="button" class="tab" id="demo-glyph-tab" role="tab" aria-selected="false" aria-controls="demo-glyph" tabindex="-1">Символы</button>
+        </div>
+      </div>
+      <div class="tester-box" id="demo-type" role="tabpanel" aria-labelledby="demo-type-tab">
+        <div class="tester-bar">
+          <label class="select-picker">
+            <select data-slot="native-select" class="select" id="tester-style" aria-label="Начертание">
+              <option value="variable">Variable</option>
+              <option value="regular">Regular</option>
+              <option value="slanted">Slanted</option>
+              <option value="backslanted">Backslanted</option>
+            </select>
+          </label>
+          <label class="select-picker">
+            <select data-slot="native-select" class="select" id="preset" aria-label="Текст образца">
+              <option value="headline">Заголовок</option><option value="jersey">Номер</option><option value="serbian">Сербская кириллица</option><option value="latin">Латиница</option><option value="" disabled>Свой текст</option>
+            </select>
+          </label>
+        </div>
+        <div class="specimen">
+          <div class="test-canvas" id="canvas" data-mode="ink">
+            <textarea class="display specimen-text" id="sample" spellcheck="false" aria-label="Введите свой текст" maxlength="550" rows="2">ДВИЖЕНИЕ&#10;БЕЗ ПАУЗ</textarea>
+          </div>
+          <div class="sliders">
+            <label class="control"><span><span id="size-label">Размер</span> <output id="size-value" for="size">112 px</output></span><input id="size" type="range" min="24" max="200" value="112" aria-label="Размер"></label>
+            <label class="control"><span><span id="weight-label">Толщина</span> <output id="weight-value" for="weight">400</output></span><input id="weight" type="range" min="350" max="600" value="400" aria-label="Толщина"></label>
+            <label class="control"><span><span id="slant-label">Наклон</span> <output id="slant-value" for="slant">+8°</output></span><input id="slant" type="range" min="-10" max="10" value="8" aria-label="Наклон вправо или влево"></label>
+            <div class="tester-actions">
+              <button type="button" data-slot="button" class="button button-outline icon-button" id="invert" aria-pressed="true" aria-label="Тёмный фон" title="Сменить фон">◐</button>
+              <button type="button" data-slot="button" class="button button-outline" id="reset">Сбросить</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="demo-glyph" role="tabpanel" aria-labelledby="demo-glyph-tab" hidden>
+        <p class="glyph-intro">Латиница, кириллица, цифры и знаки. В кириллицу входят сербские, украинские и белорусские буквы.</p>
+        <div class="glyph-browser card">
+          <div class="glyph-toolbar">
+            <div data-slot="tabs-list" class="tabs glyph-tabs" role="tablist" aria-label="Группа символов">
+              <button type="button" data-slot="tabs-trigger" class="tab" id="tab-latin" role="tab" aria-selected="true" aria-controls="glyph-list" data-group="latin">Латиница</button>
+              <button type="button" data-slot="tabs-trigger" class="tab" id="tab-cyrillic" role="tab" aria-selected="false" aria-controls="glyph-list" tabindex="-1" data-group="cyrillic">Кириллица</button>
+              <button type="button" data-slot="tabs-trigger" class="tab" id="tab-digits" role="tab" aria-selected="false" aria-controls="glyph-list" tabindex="-1" data-group="digits">Цифры</button>
+              <button type="button" data-slot="tabs-trigger" class="tab" id="tab-symbols" role="tab" aria-selected="false" aria-controls="glyph-list" tabindex="-1" data-group="symbols">Знаки</button>
+            </div>
+            <input id="glyph-search" class="input search" type="search" placeholder="Например, Щ или U+0429" aria-label="Найти символ по знаку или коду">
+          </div>
+          <div class="glyph-body">
+            <div class="glyph-grid" id="glyph-list" role="tabpanel" aria-labelledby="tab-latin"></div>
+            <div class="glyph-detail" aria-live="polite">
+              <div id="selected-glyph" class="display face-regular">A</div><code id="selected-code">U+0041</code>
+              <button data-slot="button" class="button button-outline" id="insert-glyph" type="button">Добавить в тестер</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <p class="copy">Charleroi хорошо работает там, где типографика сама держит композицию: в ярких заголовках, на футбольной форме, в логотипах и графике для событий. Короткая надпись собирается в плотную форму, а узкие пропорции дают длинному заголовку больше места в строке.</p>
+    <section class="pricing" id="prices" aria-labelledby="prices-title">
+      <h2 id="prices-title">Приобрести шрифт Charleroi</h2>
+      <div class="offers">
+        <article class="offer offer-single" aria-label="Одно начертание">
+          <div class="price display face-slanted">1999 ₽</div>
+          <p>Одно статическое начертание: Regular, Slanted или Backslanted (на&nbsp;выбор)</p>
+          <button class="button button-outline buy" data-slot="button" data-buy="single" type="button" disabled>Купить Regular</button>
+          <label class="select-picker offer-style-picker">
+            <span class="sr-only">Статическое начертание</span>
+            <select class="select" data-slot="native-select" id="offer-style">
+              <option value="regular">Regular</option>
+              <option value="slanted">Slanted</option>
+              <option value="backslanted">Backslanted</option>
+            </select>
+          </label>
+        </article>
+        <article class="offer offer-variable" aria-label="Variable">
+          <div class="price display face-slanted">2999 ₽</div>
+          <p>Charleroi Variable — вариативное начертание с&nbsp;осями толщины и&nbsp;наклона</p>
+          <button class="button button-outline buy" data-slot="button" data-buy="variable" type="button" disabled>Купить Variable</button>
+        </article>
+        <article class="offer offer-static" aria-label="Статический набор">
+          <div class="price display face-slanted">
+            <span class="price-amount">3999 ₽</span>
+            <span class="discount" aria-label="Скидка 33 процента"><span>-33%</span></span>
+          </div>
+          <p>Полный набор шрифта Charleroi из трёх начертаний: Regular, Slanted, Backslanted</p>
+          <button class="button button-outline buy" data-slot="button" data-buy="static" type="button" disabled>Купить полный набор</button>
+        </article>
+      </div>
+      <footer class="price-foot">
+        <small id="checkout-note">Покупка пока недоступна.</small>
+        <div>
+          <a class="pill" href="/assets/charleroi/Charleroi-Commercial-License.md" download="Charleroi-Commercial-License.md">Лицензия</a>
+          <a class="pill" href="/assets/charleroi/Charleroi-Trial.zip" download="Charleroi-Trial.zip">Скачать триал</a>
+        </div>
+      </footer>
+    </section>
+  </main>
+</template>
+
+<style>
+@import './charleroi-case.css';
+</style>

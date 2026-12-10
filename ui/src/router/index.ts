@@ -14,6 +14,10 @@ const routes = [
     component: WorksView
   },
   {
+    path: '/works/charleroi',
+    component: () => import('../views/CharleroiView.vue')
+  },
+  {
     path: '/works/:id',
     component: WorksDetailsView
   },

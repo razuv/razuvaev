@@ -3,8 +3,10 @@ import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import LogoIcon from '../../icons/LogoIcon.vue';
+import MailIcon from '../../icons/MailIcon.vue';
 import LinkedinIcon from '../../icons/LinkedinIcon.vue';
 import TelegramIcon from '../../icons/TelegramIcon.vue';
+import { hhResumeUrl } from '../../../data/profile';
 import { changeLanguage, getData, getLanguageIso } from '../../../utils/api';
 import { SettingsType } from '../../../types/api.types';
 
@@ -45,9 +47,9 @@ const languages: LanguageOption[] = Array.from(
 );
 
 const translations = {
-  en: { name: 'Alexey Razuvaev', works: 'Works', copied: 'Copied' },
-  ru: { name: 'Алексей Разуваев', works: 'Работы', copied: 'Скопировано' },
-  sr: { name: 'Алексеј Разуваев', works: 'Радови', copied: 'Копирано' },
+  en: { name: 'Alexey Razuvaev', works: 'Works', copyEmail: 'Copy email address', copied: 'Copied' },
+  ru: { name: 'Алексей Разуваев', works: 'Работы', copyEmail: 'Скопировать email', copied: 'Скопировано' },
+  sr: { name: 'Алексеј Разуваев', works: 'Радови', copyEmail: 'Копирај имејл адресу', copied: 'Копирано' },
 };
 
 const text = computed(() => translations[selectedIso.value as keyof typeof translations] || translations.en);
@@ -57,7 +59,7 @@ const contacts = computed(() => (getData('biography') as SettingsType['biography
 const linkedin = computed(() => contacts.value.find(contact => contact.type === 'linkedin'));
 const telegram = computed(() => contacts.value.find(contact => contact.type === 'telegram'));
 const email = computed(() => contacts.value.find(contact => contact.type === 'email'));
-const compactLanguageName = (iso: LanguageIso) => ({ ru: '🇷🇺', en: '🇬🇧', sr: '🇷🇸' }[iso] || iso.toUpperCase());
+const compactLanguageName = (iso: LanguageIso) => iso.toUpperCase();
 
 const selectLanguage = (iso: LanguageIso) => {
   if(selectedIso.value === iso) {
@@ -116,14 +118,17 @@ onUnmounted(() => contrastObserver?.disconnect());
 
     <nav class="ui-header-navigation" aria-label="Contacts and language">
       <a v-if="linkedin?.link" class="ui-header-navigation__pill ui-header-navigation__social" :href="linkedin.link" target="_blank" rel="noreferrer" aria-label="LinkedIn" title="LinkedIn">
-        <LinkedinIcon aria-hidden="true" />
+        <LinkedinIcon class="ui-header-navigation__linkedin" aria-hidden="true" />
       </a>
       <a v-if="telegram?.visible && telegram.link" class="ui-header-navigation__pill ui-header-navigation__social" :href="telegram.link" target="_blank" rel="noreferrer" aria-label="Telegram" title="Telegram">
         <TelegramIcon aria-hidden="true" />
       </a>
-      <button v-if="email?.visible && email.link" class="ui-header-navigation__pill" type="button" :aria-label="isCopied ? text.copied : 'Email'" @click="copyEmail">
-        <img :src="isCopied ? '/assets/icons/icon-success.svg' : '/assets/icons/icon-copy.svg'" alt="" aria-hidden="true">
-        {{ isCopied ? text.copied : 'Email' }}
+      <a class="ui-header-navigation__pill ui-header-navigation__social" :href="hhResumeUrl" target="_blank" rel="noopener noreferrer" aria-label="HeadHunter" title="HeadHunter">
+        <svg class="ui-header-navigation__hh" viewBox="9 9 23 22" fill="currentColor" aria-hidden="true"><path d="M29.73 17.05c-.605-.624-1.465-.965-2.515-.965-1.305 0-2.307.53-2.884 1.523V12.68h-3.026v13.504h3.026v-4.748c0-1.106.227-1.815.568-2.231.33-.416.794-.577 1.295-.577.445 0 .794.142 1.04.397.246.265.388.672.388 1.239v5.91h3.026v-6.506c0-1.106-.322-2.005-.917-2.62M16.199 16.085c-1.305 0-2.308.53-2.884 1.523V12.68h-3.026v13.504h3.026v-4.748c0-1.106.226-1.815.567-2.231.33-.416.794-.577 1.296-.577.444 0 .794.142 1.04.397.245.265.387.672.387 1.239v5.91h3.026v-6.506c0-1.106-.321-2.005-.926-2.629-.596-.624-1.457-.955-2.506-.955" /></svg>
+      </a>
+      <button v-if="email?.visible && email.link" class="ui-header-navigation__pill ui-header-navigation__social" type="button" :aria-label="isCopied ? text.copied : text.copyEmail" :title="isCopied ? text.copied : text.copyEmail" @click="copyEmail">
+        <img v-if="isCopied" src="/assets/icons/icon-success.svg" alt="" aria-hidden="true">
+        <MailIcon v-else class="ui-header-navigation__mail" aria-hidden="true" />
       </button>
       <div
         class="ui-header-language"
@@ -169,9 +174,9 @@ onUnmounted(() => contrastObserver?.disconnect());
 .ui-header {
   position: relative; z-index: 20; display: flex; align-items: center;
   justify-content: space-between; height: 88px; padding: 28px 40px 28px 48px;
-  color: #fff; background: transparent; --pill: rgba(255,255,255,.15);
+  color: #fff; background: transparent; --pill: rgba(255,255,255,.12); --pill-hover: rgba(255,255,255,.22);
 }
-.ui-header--light-background { color: #000; --pill: rgba(0,0,0,.2); }
+.ui-header--light-background { color: #171717; --pill: rgba(0,0,0,.08); --pill-hover: rgba(0,0,0,.15); }
 .ui-header-brand {
   display:flex; align-items:center; gap:4px; padding:0; border:0; background:none;
   color:inherit; font:inherit; cursor:pointer;
@@ -184,16 +189,16 @@ onUnmounted(() => contrastObserver?.disconnect());
   display:flex; align-items:center; justify-content:center; gap:0; height:32px;
   padding:0 8px; border:0; border-radius:1000px; background:var(--pill);
   backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
-  color:#fff; font:inherit; font-size:16px; line-height:24px;
+  color:inherit; font:inherit; font-size:16px; line-height:24px;
   text-decoration:none; white-space:nowrap; cursor:pointer;
   img { width:20px; height:20px; flex:none; filter:none; }
-  &:hover { background:#fff; color:#000; img { filter:invert(1); } }
+  &:hover { background:var(--pill-hover); }
   &:focus-visible { outline:2px solid currentColor; outline-offset:3px; }
 }
 .ui-header-language { position:relative; width:32px; height:32px; }
 .ui-header-navigation__social {
   width:32px; padding:0; flex:none;
-  svg { width:18px; height:18px; }
+  svg { width:16px; height:16px; flex:none; }
 }
 .ui-header-language__trigger { width:100%; padding:0; }
 .ui-header-language__trigger[aria-expanded="true"] img { transform:rotate(180deg); }
@@ -213,13 +218,17 @@ onUnmounted(() => contrastObserver?.disconnect());
   .ui-header-navigation__pill, .ui-header-language__trigger, .ui-header-language-menu__item {
     height:32px; font-size:16px; line-height:24px;
   }
-  .ui-header-navigation__social { width:32px; svg { width:18px; height:18px; } }
   .ui-header-language { width:24px; height:24px; }
   .ui-header-language-menu { gap:2px; padding-top:2px; }
 }
 .ui-header-navigation__pill,.ui-header-language__trigger,.ui-header-language-menu__item{position:relative}
 .ui-header-navigation__pill:before,.ui-header-language__trigger:before,.ui-header-language-menu__item:before{content:'';position:absolute;inset:-6px 0;min-height:44px}
-.ui-header--light-background .ui-header-navigation__pill,.ui-header--light-background .ui-header-language__trigger,.ui-header--light-background .ui-header-language-menu__item{color:#222;background:rgba(0,0,0,.09)}
 .ui-header--light-background .ui-header-navigation__pill img{filter:invert(1)}
+.ui-header-navigation__social .ui-header-navigation__linkedin { width:14px; height:14px; }
+.ui-header-navigation__social .ui-header-navigation__hh { width:17px; height:17px; }
+.ui-header-navigation__social .ui-header-navigation__mail { width:24px; height:24px; }
+.ui-header-language__compact-name, .ui-header-language-menu__compact-name {
+  font-size:11px; font-weight:600; letter-spacing:.03em;
+}
 @container page (width < 720px){.ui-header{height:64px;padding-block:10px}.ui-header-brand{min-width:32px;min-height:44px}.ui-header-navigation{gap:8px}.ui-header-navigation__pill,.ui-header-language__trigger,.ui-header-language-menu__item{min-height:32px}.ui-header-language{height:32px;width:32px}.ui-header-language-menu{gap:12px;padding-top:12px}}
 </style>

@@ -10,6 +10,7 @@ import UiImage from '../components/ui/ui-image/UiImage.vue'
 import CaseCarousel from '../components/ui/CaseCarousel.vue'
 import LogoIcon from '../components/icons/LogoIcon.vue'
 import { caseLayouts } from '../data/case-layouts'
+import { editorialBlocks, editorialIntro } from '../data/case-editorial'
 import { contrastingText } from '../utils/contrast'
 
 const props=defineProps<{previewProject?:SettingsType['projects'][number]['items'][number];previewLanguage?:string}>()
@@ -20,7 +21,18 @@ const editorial=computed(()=>{const p=currentProject.value;return caseLayouts[(p
 const isVideoSource=(value:string)=>/\.(mp4|webm|mov|m4v)(?:[?#]|$)/i.test(value)||/vimeo\.com|youtube\.com|youtu\.be/i.test(value)
 const legacyBlocks=computed<CaseBlock[]>(()=>{const p=currentProject.value;if(!p)return[];const result:CaseBlock[]=[];if(editorial.value){editorial.value.sections.forEach((section,index)=>result.push({id:'legacy-carousel-'+index,type:'carousel',title:section.title,images:section.images}));result.push({id:'legacy-numbers',type:'numbers',title:'Numbers',items:editorial.value.numbers})}else{const media=p.info.images.slice(1).map(image=>image.link),images=media.filter(image=>!isVideoSource(image)),videos=media.filter(image=>isVideoSource(image));if(images.length)result.push({id:'legacy-carousel',type:'carousel',images});videos.forEach((video,index)=>result.push({id:'legacy-video-'+index,type:'video',video}))}const copyBlocks=p.details.content.slice(1);for(let index=0;index<copyBlocks.length;index++){const content=copyBlocks[index],title=content.title.toLowerCase(),next=copyBlocks[index+1],isTeam=title.includes('team')||title.includes('команд');if(isTeam&&next&&(next.title.toLowerCase().includes('thank')||next.title.toLowerCase().includes('благодар'))){result.push({id:'legacy-credits-'+index,type:'team-thanks',title:content.title,text:content.text,secondaryTitle:next.title,secondaryText:next.text});index++;continue}result.push({id:'legacy-copy-'+index,type:title.includes('thank')||title.includes('благодар')?'thanks':isTeam?'team':'text',title:content.title,text:content.text})}return result})
 const normalizeBlocks=(items:CaseBlock[])=>items.flatMap(block=>{if(block.type!=='carousel'||!block.images?.length)return[block];const images=block.images.filter(image=>!isVideoSource(image)),videos=block.images.filter(image=>isVideoSource(image));return[...(images.length?[{...block,images}]:[]),...videos.map((video,index)=>({id:`${block.id}-video-${index}`,type:'video' as const,title:'',video}))]})
-const blocks=computed(()=>normalizeBlocks(currentProject.value?.details.blocks ?? legacyBlocks.value).filter(block=>!block.hidden))
+const editorialSlug = computed(() => {
+  if (props.previewProject) return '';
+  const slug = String(route.params.id);
+  if (slug === 'brelok') return 'breloc';
+  if (slug === 'relap-io') return 'relap';
+  return slug;
+});
+const description = computed(() => editorialIntro(editorialSlug.value, languageIso()) || currentProject.value?.details.content[0]?.text);
+const blocks = computed(() => {
+  const visible = normalizeBlocks(currentProject.value?.details.blocks ?? legacyBlocks.value).filter(block => !block.hidden);
+  return editorialBlocks(editorialSlug.value, languageIso(), visible);
+});
 const caseTags=computed(()=>{
   const details=currentProject.value?.details
   const configured=[details?.industry||'',...(details?.tags||[])]
@@ -60,7 +72,7 @@ watch(()=>currentProject.value?.details.theme,applyTheme,{flush:'post'});
   <main v-if="currentProject" class="case" :class="{'case--light-background':isLightBackground}" :style="{backgroundColor:currentProject.details.theme.background||'#000',color:currentProject.details.theme.textColor||'#fff','--accent':currentProject.details.theme.accentColor||editorial?.accent||'#777','--accent-text':accentText,'--case-background':currentProject.details.theme.background||'#000'}">
     <section class="case-hero contained" @click="props.previewProject&&emit('selectBlock','hero')">
       <h1 class="case-title" :class="{'case-title--accessible':!currentProject.info.logo&&!currentProject.rules.showTitle}"><img v-if="currentProject.info.logo" class="case-logo" :src="resolveMediaUrl(currentProject.info.logo)" :alt="currentProject.info.title"><span v-else>{{currentProject.info.title}}</span></h1>
-      <p v-if="currentProject.details.content[0]" class="case-description" v-html="richText(currentProject.details.content[0].text)"/>
+      <p v-if="description" class="case-description" v-html="richText(description)"/>
       <div v-if="currentProject.info.year || caseTags.length || projectLink" class="case-tags"><span v-if="currentProject.info.year" class="case-tag--accent">{{currentProject.info.year}}</span><span v-for="(tag,index) in caseTags" :key="tag" :class="{'case-tag--accent':index===0}">{{tag}}</span><a v-if="projectLink" class="case-tag-link" :href="projectLink" target="_blank" rel="noopener noreferrer">{{languageIso()==='ru'?'На сайт':languageIso()==='sr'?'Веб-сајт':'Website'}}<i aria-hidden="true"/></a></div>
     </section>
     <div v-for="block in blocks" :key="block.id" class="case-block-slot" @click="props.previewProject&&emit('selectBlock',block.id)" :style="block.spacing===undefined?undefined:{marginBottom:block.spacing+'px'}">
