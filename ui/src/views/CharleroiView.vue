@@ -99,16 +99,15 @@ onUnmounted(() => cleanup?.());
       <div class="offers">
         <article class="offer offer-single" aria-label="Одно начертание">
           <div class="price display face-slanted">1999 ₽</div>
-          <p>Одно статическое начертание: Regular, Slanted или Backslanted (на&nbsp;выбор)</p>
+          <p>
+            <span class="offer-style-label" id="offer-style-label">Одно статическое начертание на выбор</span>
+            <span class="offer-styles" role="group" aria-labelledby="offer-style-label">
+              <button type="button" data-offer-style="regular" aria-pressed="true">Regular</button>
+              <button type="button" data-offer-style="slanted" aria-pressed="false">Slanted</button>
+              <button type="button" data-offer-style="backslanted" aria-pressed="false">Backslanted</button>
+            </span>
+          </p>
           <button class="button button-outline buy" data-slot="button" data-buy="single" type="button" disabled>Купить Regular</button>
-          <label class="select-picker offer-style-picker">
-            <span class="sr-only">Статическое начертание</span>
-            <select class="select" data-slot="native-select" id="offer-style">
-              <option value="regular">Regular</option>
-              <option value="slanted">Slanted</option>
-              <option value="backslanted">Backslanted</option>
-            </select>
-          </label>
         </article>
         <article class="offer offer-variable" aria-label="Variable">
           <div class="price display face-slanted">2999 ₽</div>

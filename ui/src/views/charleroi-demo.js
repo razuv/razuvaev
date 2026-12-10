@@ -25,8 +25,7 @@ const englishCopy = {
     "#insert-glyph": "Add to type tester",
     ".demo + .copy": "Charleroi is made for designs where typography leads the composition, from bold headlines and football kits to logos and event graphics. Short words form a compact shape, while the narrow proportions give longer headlines more room on a line.",
     "#prices-title": "Buy Charleroi",
-    ".offer-single p": "One static style of your choice: Regular, Slanted or Backslanted",
-    ".offer-style-picker .sr-only": "Static style",
+    "#offer-style-label": "One static style of your choice",
     ".offer-static p": "The complete set of three static styles: Regular, Slanted and Backslanted",
     "[data-buy=static]": "Buy the full set",
     ".offer-variable p": "Charleroi Variable — a variable font with weight and slant axes",
@@ -273,14 +272,15 @@ export function initializeCharleroi(root, locale) {
   // Add direct HTTPS checkout links when the corresponding products are available.
   const checkoutLinks = { regular: "", slanted: "", backslanted: "", static: "", variable: "" };
   const purchases = Array.from(root.querySelectorAll("[data-buy]"));
-  const styleSelect = byId("offer-style");
-  const linkKey = (button) => button.dataset.buy === "single" ? styleSelect.value : button.dataset.buy;
+  const styleOptions = root.querySelectorAll("[data-offer-style]");
+  let selectedStyle = styleOptions[0];
+  const linkKey = (button) => button.dataset.buy === "single" ? selectedStyle.dataset.offerStyle : button.dataset.buy;
   const isCheckout = (url) => url.startsWith("https://");
   function refreshCheckout() {
     purchases.forEach((button) => {
       button.disabled = !isCheckout(checkoutLinks[linkKey(button)]);
       if (button.dataset.buy === "single") {
-        button.textContent = language.choose("Купить ", "Buy ") + styleSelect.selectedOptions[0].textContent;
+        button.textContent = language.choose("Купить ", "Buy ") + selectedStyle.textContent;
       }
     });
     byId("checkout-note").hidden = !purchases.some((button) => button.disabled);
@@ -291,7 +291,14 @@ export function initializeCharleroi(root, locale) {
       if (isCheckout(url)) location.assign(url);
     });
   });
-  styleSelect.addEventListener("change", refreshCheckout);
+  for (const option of styleOptions) {
+    option.addEventListener("click", () => {
+      selectedStyle.setAttribute("aria-pressed", "false");
+      selectedStyle = option;
+      selectedStyle.setAttribute("aria-pressed", "true");
+      refreshCheckout();
+    });
+  }
   refreshCheckout();
 
   return () => observer.disconnect();

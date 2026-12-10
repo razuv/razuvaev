@@ -159,7 +159,7 @@
 
 .charleroi-case .pricing h2 { font-size: 32px; line-height: 40px; font-weight: 500; }
 .charleroi-case .offers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin-top: 24px; }
-.charleroi-case .offer { display: grid; grid-template-rows: auto 1fr auto 46px; align-items: start; min-width: 0; }
+.charleroi-case .offer { display: grid; grid-template-rows: auto 1fr auto; align-items: start; min-width: 0; }
 .charleroi-case .price { position: relative; isolation: isolate; justify-self: start; font-size: 96px; line-height: 1; white-space: nowrap; }
 .charleroi-case .price-amount { position: relative; z-index: 1; }
 .charleroi-case .discount {
@@ -177,11 +177,25 @@
 }
 .charleroi-case .discount span { flex: none; font-size: calc(40em / 96); line-height: 1; }
 .charleroi-case .offer p { padding-bottom: 24px; }
+.charleroi-case .offer-style-label { color: inherit; }
+.charleroi-case .offer-styles { display: flex; flex-wrap: wrap; gap: 0 12px; }
+.charleroi-case .offer-styles button {
+  min-height: 28px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--copy);
+  font-size: 15px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.charleroi-case .offer-styles button:hover,
+.charleroi-case .offer-styles button[aria-pressed="true"] { color: var(--ink); }
+.charleroi-case .offer-styles button[aria-pressed="true"] { text-decoration-thickness: 2px; }
 .charleroi-case .offer-variable p { max-width: 241px; }
 .charleroi-case .buy { min-height: 64px; width: 100%; border-color: var(--copy); border-radius: var(--radius); font-size: 18px; line-height: 24px; }
 .charleroi-case .buy:disabled { color: var(--copy); border-color: var(--line); }
 .charleroi-case .select-picker { position: relative; max-width: 100%; }
-.charleroi-case .offer-style-picker { justify-self: center; margin-top: 10px; }
 .charleroi-case .select-picker .select {
   appearance: none;
   background: var(--pill);
@@ -248,6 +262,5 @@
   .charleroi-case .price { font-size: 96px; }
   .charleroi-case .offer-static { padding-top: 21px; }
   .charleroi-case .offer-variable p { margin-top: -8px; font-size: 18px; line-height: 28px; }
-  .charleroi-case .offer-style-picker { margin-top: 2px; }
   .charleroi-case .buy { min-height: 48px; }
 }
