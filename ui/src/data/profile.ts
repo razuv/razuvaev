@@ -1,7 +1,5 @@
 // Editorial copy based on the resume and cover letter supplied by Alexey, September 2026.
 // Dates describe the supplied work history, not an assertion of current employment.
-export const hhResumeUrl = 'https://hh.ru/resume/3bc3f994ff029d7ad30039ed1f366a64333373';
-
 export const profile = {
   ru: {
     heading: 'Дизайн-лид.\nПродукты и визуальные системы.',

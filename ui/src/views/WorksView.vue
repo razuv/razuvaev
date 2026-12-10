@@ -4,12 +4,11 @@ import { getData, getLanguageIso, resolveMediaUrl } from '../utils/api';
 import type { HeroProofGroup, SettingsType } from '../types/api.types';
 import ContactFooter from '../components/ui/ContactFooter.vue';
 import WorksList from './WorksList.vue';
-import type { WorkCategory } from '../data/featured-projects';
-import { isLegacyHeroTitle, isLegacyHeroSubtitle } from '../data/profile';
 
+export type DesignCategory = 'product' | 'communication' | 'web' | 'event' | 'art-direction' | 'identity' | 'pet';
 type LanguageIso = 'en' | 'ru' | 'sr';
 
-const activeCategory = ref<WorkCategory | null>(null);
+const activeCategories = ref<DesignCategory[]>([]);
 const language = computed<LanguageIso>(() => {
   const iso = getLanguageIso();
   return iso === 'ru' || iso === 'sr' ? iso : 'en';
@@ -17,22 +16,22 @@ const language = computed<LanguageIso>(() => {
 
 const translations = {
   en: {
-    heading: 'Alexey Razuvaev.\nProduct design lead.',
-    subtitle: 'I design digital products, build design systems and lead teams from early ideas to launch.',
+    heading: 'Hello,\nmy name is Alexey.',
+    subtitle: 'I am a multidisciplinary designer and a team lead with over ten years of experience.',
     worked: 'Worked with',
     featured: 'Featured at',
     categories: ['All', 'Product', 'Communication', 'Web', 'Event', 'Art Direction', 'Branding', 'Pet Project'],
   },
   ru: {
-    heading: 'Алексей Разуваев.\nПродуктовый дизайн-лид.',
-    subtitle: 'Проектирую цифровые сервисы, развиваю дизайн-системы и веду команды от идеи до запуска.',
+    heading: 'Привет,\nменя зовут Алексей.',
+    subtitle: 'Я мультидисциплинарный дизайнер и тимлид с опытом работы более десяти лет.',
     worked: 'Работал с',
     featured: 'Упомянут в',
     categories: ['Всё', 'Продукт', 'Коммуникация', 'Веб', 'Ивент', 'Арт-дирекшн', 'Брендинг', 'Личный проект'],
   },
   sr: {
-    heading: 'Алексеј Разуваев.\nВодим дизајн производа.',
-    subtitle: 'Дизајнирам дигиталне сервисе, развијам дизајн системе и водим тимове од идеје до лансирања.',
+    heading: 'Здраво,\nзовем се Алексеј.',
+    subtitle: 'Мултидисциплинарни сам дизајнер и тим лидер са више од десет година искуства.',
     worked: 'Радио са',
     featured: 'Објављено у',
     categories: ['Све', 'Производ', 'Комуникација', 'Веб', 'Догађај', 'Арт дирекција', 'Брендинг', 'Лични пројекат'],
@@ -66,14 +65,14 @@ const defaultProof = {
   },
 };
 
-const categoryIds: WorkCategory[] = ['product', 'communication'];
+const categoryIds: DesignCategory[] = ['product', 'communication', 'web', 'event', 'art-direction', 'identity', 'pet'];
 const text = computed(() => translations[language.value]);
 const biography = computed(() => getData('biography') as SettingsType['biography'][number]);
 const editableHero = computed(() => biography.value?.iso === language.value ? biography.value.hero : undefined);
 const categoryLabels = computed(() => [text.value.categories[0], ...(biography.value?.categories?.length ? biography.value.categories : text.value.categories.slice(1))]);
 const hero = computed(() => ({
-  title: isLegacyHeroTitle(editableHero.value?.title) ? text.value.heading : editableHero.value!.title,
-  subtitle: isLegacyHeroSubtitle(editableHero.value?.subtitle) ? text.value.subtitle : editableHero.value!.subtitle,
+  title: editableHero.value?.title||text.value.heading,
+  subtitle: editableHero.value?.subtitle||text.value.subtitle,
   worked: {
     ...defaultProof.worked,
     label: text.value.worked,
@@ -111,6 +110,11 @@ const handleHeroVideoError = () => {
 watch(heroVideoUrl, () => nextTick(() => { heroVideo.value?.load(); playHeroVideo(); }));
 onMounted(() => nextTick(playHeroVideo));
 
+const toggleCategory = (category: DesignCategory) => {
+  activeCategories.value = activeCategories.value.includes(category)
+    ? activeCategories.value.filter(item => item !== category)
+    : [...activeCategories.value, category];
+};
 </script>
 
 <template>
@@ -147,26 +151,31 @@ onMounted(() => nextTick(playHeroVideo));
       </div>
     </section>
 
-    <nav class="works-categories" :aria-label="language === 'ru' ? 'Категории работ' : 'Work categories'">
+    <nav class="works-categories" aria-label="Design categories">
       <button
         type="button"
         class="works-categories__button"
-        :class="{ 'works-categories__button--active': activeCategory === null }"
-        :aria-pressed="activeCategory === null"
-        @click="activeCategory = null"
-      >{{categoryLabels[0]}}</button>
+        :class="{ 'works-categories__button--active': activeCategories.length === 0 }"
+        :aria-pressed="activeCategories.length === 0"
+        @click="activeCategories = []"
+      >
+        {{ categoryLabels[0] }}
+      </button>
       <button
         v-for="(category, index) in categoryIds"
         :key="category"
         type="button"
         class="works-categories__button"
-        :class="{ 'works-categories__button--active': activeCategory === category }"
-        :aria-pressed="activeCategory === category"
-        @click="activeCategory = category"
-      >{{categoryLabels[index + 1] || text.categories[index + 1]}}</button>
+        :class="{ 'works-categories__button--active': activeCategories.includes(category) }"
+        :aria-pressed="activeCategories.includes(category)"
+        @click="toggleCategory(category)"
+      >
+        {{ categoryLabels[index + 1] || text.categories[index + 1] }}
+        <span v-if="activeCategories.includes(category)" aria-hidden="true">×</span>
+      </button>
     </nav>
 
-    <WorksList :active-category="activeCategory" />
+    <WorksList :active-categories="activeCategories" />
     <ContactFooter/>
   </main>
 </template>

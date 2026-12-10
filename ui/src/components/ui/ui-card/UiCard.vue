@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, nextTick, onMounted, onBeforeUnmount } from 'vue';
 import { SettingsType } from '../../../types/api.types';
-import { detectContentByLink, getLanguageIso } from '../../../utils/api';
+import { getLanguageIso } from '../../../utils/api';
 import { projectPath } from '../../../utils/project-links';
 import { useRouter } from 'vue-router';
 
@@ -12,8 +12,6 @@ const router = useRouter();
 interface Props {
   title: string;
   year: string;
-  summary?: string;
-  detailImage?: string;
   casePath?: string;
   link: string;
   isDetails: boolean;
@@ -24,15 +22,6 @@ interface Props {
 };
 
 const props = defineProps<Props>();
-const coverImages = computed(() => {
-  const images = props.images.map(image => image.link).filter(Boolean);
-  if (!props.isNda && props.isDetails) {
-    const detail = [props.detailImage, ...images.slice(1)].find(image => image && image !== images[0]
-      && detectContentByLink(image) === 'image' && !/\.gif(?:[?#]|$)/i.test(image));
-    if (detail) return [detail];
-  }
-  return images;
-});
 const ndaCode = ref('');
 const ndaError = ref(false);
 const ndaOpen = ref(false);
@@ -108,7 +97,7 @@ const aboutText = computed<string>(() => {
     }"
   >
     <UiImage
-      :images="coverImages"
+      :images="images.map(image => image.link)"
       :gallery="isDetails ? false : true"
       :alt="title"
       class="ui-card-image"
@@ -176,7 +165,6 @@ const aboutText = computed<string>(() => {
         {{ year }}
       </span>
     </div>
-    <p v-if="summary" class="ui-card-summary">{{summary}}</p>
   </div>
 </template>
 
@@ -404,7 +392,6 @@ const aboutText = computed<string>(() => {
     }
   }
 }
-.ui-card-summary { color: #b7b7bf; font-size: 15px; line-height: 22px; margin: 4px 0 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .nda-fade-enter-active, .nda-fade-leave-active { transition: opacity .2s ease; }
 .nda-fade-enter-from, .nda-fade-leave-to { opacity: 0; }
 .nda-fade-leave-active { pointer-events: none; }
