@@ -8,6 +8,8 @@
 @font-face { font-family: "Charleroi Slanted"; src: url(/assets/charleroi/Charleroi-Slanted.woff2) format("woff2"); font-display: swap; }
 @font-face { font-family: "Charleroi Backslanted"; src: url(/assets/charleroi/Charleroi-Backslanted.woff2) format("woff2"); font-display: swap; }
 
+.charleroi-page { padding-bottom: 40px; }
+
 .charleroi-case {
   color-scheme: dark;
   display: grid;
@@ -44,7 +46,6 @@
 .charleroi-case.frame {
   width: min(100% - var(--gutter) * 2, var(--width));
   margin: 65px auto 0;
-  padding-bottom: 88px;
   display: grid;
   gap: 32px;
 }
@@ -226,7 +227,8 @@
 }
 .charleroi-case .price-foot .pill:hover { background: var(--pill-hover); }
 @media (max-width: 700px) {
-  .charleroi-case.frame { margin-top: 44px; padding-bottom: 48px; }
+  .charleroi-page { padding-bottom: 24px; }
+  .charleroi-case.frame { margin-top: 44px; }
   .charleroi-case .gallery { gap: 12px; }
   .charleroi-case .tester-bar, .charleroi-case .glyph-toolbar { flex-wrap: wrap; }
   .charleroi-case .sliders { grid-template-columns: repeat(3, minmax(0, 1fr)); }

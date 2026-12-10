@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref } from 'vue';
+import CaseNavigation from '../components/ui/CaseNavigation.vue';
+import ContactFooter from '../components/ui/ContactFooter.vue';
 import { getLanguageIso } from '../utils/api';
 import { applyCharleroiLanguage, initializeCharleroi } from './charleroi-demo';
 
@@ -17,7 +19,8 @@ onUnmounted(() => cleanup?.());
 </script>
 
 <template>
-<main ref="casePage" class="charleroi-case frame" :lang="locale">
+<main class="charleroi-page">
+  <div ref="casePage" class="charleroi-case frame" :lang="locale">
     <div class="wordmark">
       <h1 lang="ru"><img src="/assets/charleroi/wordmark.svg" alt="Шарлеруа" width="770" height="277"></h1>
       <p class="display face-regular" lang="en">Charleroi</p>
@@ -130,7 +133,10 @@ onUnmounted(() => cleanup?.());
         </div>
       </footer>
     </section>
-  </main>
+  </div>
+  <CaseNavigation />
+  <ContactFooter />
+</main>
 </template>
 
 <style>
