@@ -25,7 +25,6 @@ const englishCopy = {
     "#insert-glyph": "Add to type tester",
     ".demo + .copy": "Charleroi is made for designs where typography leads the composition, from bold headlines and football kits to logos and event graphics. Short words form a compact shape, while the narrow proportions give longer headlines more room on a line.",
     "#prices-title": "Buy Charleroi",
-    "#offer-style-label": "One static style of your choice",
     ".offer-static p": "The complete set of three static styles: Regular, Slanted and Backslanted",
     "[data-buy=static]": "Buy the full set",
     ".offer-variable p": "Charleroi Variable — a variable font with weight and slant axes",

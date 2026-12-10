@@ -100,12 +100,11 @@ onUnmounted(() => cleanup?.());
         <article class="offer offer-single" aria-label="Одно начертание">
           <div class="price display face-slanted">1999 ₽</div>
           <p>
-            <span class="offer-style-label" id="offer-style-label">Одно статическое начертание на выбор</span>
-            <span class="offer-styles" role="group" aria-labelledby="offer-style-label">
-              <button type="button" data-offer-style="regular" aria-pressed="true">Regular</button>
-              <button type="button" data-offer-style="slanted" aria-pressed="false">Slanted</button>
-              <button type="button" data-offer-style="backslanted" aria-pressed="false">Backslanted</button>
-            </span>
+            {{ locale === 'ru' ? 'Одно статическое начертание:' : 'One static style of your choice:' }}
+            <button type="button" data-offer-style="regular" aria-pressed="true">Regular</button>,
+            <button type="button" data-offer-style="slanted" aria-pressed="false">Slanted</button>
+            {{ locale === 'ru' ? 'или' : 'or' }}
+            <button type="button" data-offer-style="backslanted" aria-pressed="false">Backslanted</button><template v-if="locale === 'ru'"> (на&nbsp;выбор)</template>
           </p>
           <button class="button button-outline buy" data-slot="button" data-buy="single" type="button" disabled>Купить Regular</button>
         </article>
@@ -126,7 +125,7 @@ onUnmounted(() => cleanup?.());
       <footer class="price-foot">
         <small id="checkout-note">Покупка пока недоступна.</small>
         <div>
-          <a class="pill" href="/assets/charleroi/Charleroi-Commercial-License.md" download="Charleroi-Commercial-License.md">Лицензия</a>
+          <a class="pill" href="/assets/charleroi/Charleroi-Commercial-License.pdf" download="Charleroi-Commercial-License.pdf">Лицензия</a>
           <a class="pill" href="/assets/charleroi/Charleroi-Trial.zip" download="Charleroi-Trial.zip">Скачать триал</a>
         </div>
       </footer>

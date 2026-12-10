@@ -177,21 +177,15 @@
 }
 .charleroi-case .discount span { flex: none; font-size: calc(40em / 96); line-height: 1; }
 .charleroi-case .offer p { padding-bottom: 24px; }
-.charleroi-case .offer-style-label { color: inherit; }
-.charleroi-case .offer-styles { display: flex; flex-wrap: wrap; gap: 0 12px; }
-.charleroi-case .offer-styles button {
-  min-height: 28px;
+.charleroi-case .offer-single [data-offer-style] {
   padding: 0;
   border: 0;
+  border-radius: 4px;
   background: none;
-  color: var(--copy);
-  font-size: 15px;
-  text-decoration: underline;
-  text-underline-offset: 4px;
+  color: inherit;
 }
-.charleroi-case .offer-styles button:hover,
-.charleroi-case .offer-styles button[aria-pressed="true"] { color: var(--ink); }
-.charleroi-case .offer-styles button[aria-pressed="true"] { text-decoration-thickness: 2px; }
+.charleroi-case .offer-single [data-offer-style]:hover { color: var(--ink); background: var(--pill-hover); }
+.charleroi-case .offer-single [data-offer-style][aria-pressed="true"] { color: var(--ink); }
 .charleroi-case .offer-variable p { max-width: 241px; }
 .charleroi-case .buy { min-height: 64px; width: 100%; border-color: var(--copy); border-radius: var(--radius); font-size: 18px; line-height: 24px; }
 .charleroi-case .buy:disabled { color: var(--copy); border-color: var(--line); }
