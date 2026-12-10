@@ -6,8 +6,9 @@ export const slugify = (title: string) => [...title.toLowerCase()].map(char => l
 export const projectSlugs = () => {
   const settings = getData() as SettingsType;
   const projects = settings.projects.find(group => group.iso === 'en') || settings.projects[0];
-  const used = new Set<string>();
+  const used = new Set<string>(['charleroi']);
   return projects.items.map(project => {
+    if (project.id === 'charleroi') return 'charleroi';
     const base = slugify(project.info.title) || 'untitled';
     let slug = base, suffix = 2;
     while (used.has(slug) || /^\d+$/.test(slug)) slug = `${base}-${suffix++}`;

@@ -96,4 +96,41 @@ test('dated history restores published cases, drafts and archived cases without 
     rmSync(historyRoot,{recursive:true,force:true});
   }
 });
+test('Charleroi migrates into the first position without publishing existing draft changes', () => {
+  const migrationRoot = mkdtempSync(join(tmpdir(), 'portfolio-charleroi-'));
+  const previousDb = process.env.SETTINGS_DB_PATH;
+  const previousPath = process.env.SETTINGS_PATH;
+  try {
+    process.env.SETTINGS_DB_PATH = join(migrationRoot, 'settings.db');
+    process.env.SETTINGS_PATH = join(migrationRoot, 'absent.json');
+    const legacy = new SettingsService();
+    legacy.setLanguages([{ iso: 'en', name: 'English' }, { iso: 'ru', name: 'Русский' }]);
+    for (const [iso, title] of [['en', 'Breloc'], ['ru', 'Брелок']]) {
+      legacy.setProjects(iso, [{ id: 'breloc', info: { title }, rules: { details: true } }], []);
+    }
+
+    const draft = legacy.getProjectWorkspace();
+    draft.groups[0].items[0].info.title = 'Breloc draft';
+    const saved = legacy.saveProjectWorkspace(draft.groups, draft.revision);
+    const migrated = new SettingsService();
+    const workspace = migrated.getProjectWorkspace();
+    assert.equal(workspace.revision, saved.revision + 1);
+    assert.deepEqual(workspace.groups.map(group => group.items.map(item => item.id)), [
+      ['charleroi', 'breloc'], ['charleroi', 'breloc'],
+    ]);
+    assert.equal(workspace.groups[0].items[1].info.title, 'Breloc draft');
+    assert.equal(workspace.published[0].items[1].info.title, 'Breloc');
+
+    for (const group of workspace.groups) group.items.reverse();
+    migrated.saveProjectWorkspace(workspace.groups, workspace.revision, true);
+    const reloaded = new SettingsService().getProjectWorkspace();
+    assert.deepEqual(reloaded.published.map(group => group.items.map(item => item.id)), [
+      ['breloc', 'charleroi'], ['breloc', 'charleroi'],
+    ]);
+  } finally {
+    process.env.SETTINGS_DB_PATH = previousDb;
+    process.env.SETTINGS_PATH = previousPath;
+    rmSync(migrationRoot, { recursive: true, force: true });
+  }
+});
 process.on('exit',()=>rmSync(root,{recursive:true,force:true}));

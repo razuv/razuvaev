@@ -1,0 +1,20 @@
+.case-layout {
+  --case-copy-width: 670px;
+  --case-grid-gutter: max(40px, calc((100% - var(--case-copy-width)) / 2));
+}
+
+.case-column {
+  width: var(--case-copy-width);
+  max-width: calc(100% - 80px);
+  min-width: 0;
+  margin-inline: auto;
+}
+
+@container page (width < 1080px) {
+  .case-layout { --case-copy-width: 640px; --case-grid-gutter: 40px; }
+}
+
+@container page (width < 720px) {
+  .case-layout { --case-copy-width: calc(100% - 40px); --case-grid-gutter: 20px; }
+  .case-column { max-width: none; }
+}

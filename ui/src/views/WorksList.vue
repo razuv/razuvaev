@@ -21,10 +21,6 @@ const props = defineProps<{
 
 const petProjectIndexes = new Set([0, 15, 18, 19, 20, 21, 23, 24, 26, 27, 28]);
 const categoryIds: DesignCategory[] = ['product', 'communication', 'web', 'event', 'art-direction', 'identity', 'pet'];
-const charleroiCategories: DesignCategory[] = ['communication', 'identity', 'pet'];
-const showCharleroi = computed(() => props.activeCategories.length === 0
-  || props.activeCategories.some(category => charleroiCategories.includes(category)));
-
 const getProjectCategories = (projectIndex: number): DesignCategory[] => {
   const allData = getData() as SettingsType;
   const englishProject = allData.projects.find(project => project.iso === 'en')?.items[projectIndex];
@@ -46,7 +42,9 @@ const getProjectCategories = (projectIndex: number): DesignCategory[] => {
   if(description.includes('event')) categories.push('event');
   if(description.includes('art direction')) categories.push('art-direction');
   if(description.includes('identity') || description.includes('branding') || description.includes('typography')) categories.push('identity');
-  if(petProjectIndexes.has(projectIndex)) categories.push('pet');
+  const charleroiIndex = projects.value?.items.findIndex(project => project.id === 'charleroi') ?? -1;
+  const legacyIndex = charleroiIndex >= 0 && charleroiIndex < projectIndex ? projectIndex - 1 : projectIndex;
+  if(petProjectIndexes.has(legacyIndex)) categories.push('pet');
 
   return categories;
 };
@@ -64,7 +62,7 @@ const labels = computed(()=>getLanguageIso()==='ru'?{selected:'Избранны�
 const sections = computed(() => {
   const archive = visibleProjects.value.filter(({project}) => project.rules.listing==='archive' || (!project.rules.listing && Math.max(...(project.info.year.match(/\d{4}/g) || ['9999']).map(Number)) < 2019))
   const recent = visibleProjects.value.filter(item=>!archive.includes(item))
-  return [{id:'recent',title:'',items:recent},{id:'archive',title:labels.value.archive,items:archive}].filter(section=>section.items.length || (section.id === 'recent' && showCharleroi.value))
+  return [{id:'recent',title:'',items:recent},{id:'archive',title:labels.value.archive,items:archive}].filter(section=>section.items.length)
 })
 
 // Keep enough document height to prevent the browser clamping the current scroll.
@@ -114,22 +112,10 @@ onBeforeUnmount(() => {
     <summary v-if="section.id==='archive'" class="project-section-title"><i aria-hidden="true"/>{{section.title}}</summary>
 
     <TransitionGroup tag="div" name="project" class="works-list" :class="{ 'works-list--resizing': resizing }" @before-enter="clearLeavingCard" @before-leave="freezeLeavingCard" @after-leave="clearLeavingCard" @leave-cancelled="clearLeavingCard">
-      <UiCard
-        v-if="section.id === 'recent' && showCharleroi"
-        key="charleroi-case"
-        title="Charleroi"
-        year="2026"
-        link=""
-        :images="[{ link: '/assets/charleroi/cover.png' }]"
-        :is-details="true"
-        :is-nda="false"
-        case-path="/works/charleroi"
-        class="works-list__card"
-      />
-      <UiCard v-for="({project,index}) in section.items" :key="project.id||index" :index="index" :title="project.info.title" :year="project.info.year" :link="project.info.link" :images="project.info.images" :is-details="project.rules.details" :is-nda="project.rules.nda" :nda-password="project.rules.ndaPassword" class="works-list__card"/>
+      <UiCard v-for="({project,index}) in section.items" :key="project.id||index" :index="index" :case-path="project.id === 'charleroi' ? '/works/charleroi' : undefined" :title="project.info.title" :year="project.info.year" :link="project.info.link" :images="project.info.images" :is-details="project.rules.details" :is-nda="project.rules.nda" :nda-password="project.rules.ndaPassword" class="works-list__card"/>
     </TransitionGroup>
   </component>
-  <p v-if="!visibleProjects.length && !showCharleroi" class="project-section-title">{{getLanguageIso()==='ru'?'Нет проектов в выбранных категориях':'No projects in these categories'}}</p>
+  <p v-if="!visibleProjects.length" class="project-section-title">{{getLanguageIso()==='ru'?'Нет проектов в выбранных категориях':'No projects in these categories'}}</p>
   </div>
 </template>
 

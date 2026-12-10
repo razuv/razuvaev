@@ -12,6 +12,7 @@ const baseUrl = (import.meta.env.DEV ? '' : (import.meta.env.VITE_API_URL || 'ht
 const mediaBaseUrl = (import.meta.env.VITE_MEDIA_BASE_URL || `${baseUrl}/api`).replace(/\/$/, '');
 
 export const resolveMediaUrl = (link: string): string => {
+  if (!import.meta.env.DEV && link.startsWith('/assets/charleroi/')) return `https://razuvaev.me${link}`;
   if(link.startsWith('/media/')) {
     return import.meta.env.VITE_USE_REMOTE_MEDIA === 'true' ? `${mediaBaseUrl}${link}` : link;
   }

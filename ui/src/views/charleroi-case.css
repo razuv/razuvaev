@@ -23,8 +23,6 @@
   --pill: #ffffff26;
   --pill-hover: #ffffff38;
   --radius: 20px;
-  --width: 771px;
-  --gutter: 20px;
 }
 
 .charleroi-case :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
@@ -44,8 +42,7 @@
 .charleroi-case button:disabled, .charleroi-case input:disabled { cursor: default; }
 .charleroi-case img { display: block; max-width: 100%; }
 .charleroi-case.frame {
-  width: min(100% - var(--gutter) * 2, var(--width));
-  margin: 65px auto 0;
+  margin-top: 65px;
   display: grid;
   gap: 32px;
 }

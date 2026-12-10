@@ -5,8 +5,10 @@ import ContactFooter from '../components/ui/ContactFooter.vue';
 import { getLanguageIso } from '../utils/api';
 import { applyCharleroiLanguage, initializeCharleroi } from './charleroi-demo';
 
+const props = defineProps<{ currentIndex: number; previewLanguage?: string }>();
+
 const casePage = ref<HTMLElement>();
-const locale = getLanguageIso() === 'ru' ? 'ru' : 'en';
+const locale = (props.previewLanguage || getLanguageIso()) === 'ru' ? 'ru' : 'en';
 let cleanup: (() => void) | undefined;
 
 onMounted(() => {
@@ -19,8 +21,8 @@ onUnmounted(() => cleanup?.());
 </script>
 
 <template>
-<main class="charleroi-page">
-  <div ref="casePage" class="charleroi-case frame" :lang="locale">
+<main class="charleroi-page case-layout">
+  <div ref="casePage" class="charleroi-case frame case-column" :lang="locale">
     <div class="wordmark">
       <h1 lang="ru"><img src="/assets/charleroi/wordmark.svg" alt="Шарлеруа" width="770" height="277"></h1>
       <p class="display face-regular" lang="en">Charleroi</p>
@@ -134,8 +136,8 @@ onUnmounted(() => cleanup?.());
       </footer>
     </section>
   </div>
-  <CaseNavigation />
-  <ContactFooter />
+  <CaseNavigation v-if="!previewLanguage" :current-index="currentIndex" />
+  <ContactFooter v-if="!previewLanguage" />
 </main>
 </template>
 

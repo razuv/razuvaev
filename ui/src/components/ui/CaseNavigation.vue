@@ -5,9 +5,7 @@ import type { SettingsType } from '../../types/api.types'
 import { getData, getLanguageIso } from '../../utils/api'
 import { projectPath } from '../../utils/project-links'
 
-const props = withDefaults(defineProps<{ currentIndex?: number; lightBackground?: boolean }>(), {
-  currentIndex: -1,
-})
+const props = defineProps<{ currentIndex: number; lightBackground?: boolean }>()
 
 const projects = (getData('projects') as SettingsType['projects'][number]).items
 const locale = getLanguageIso()

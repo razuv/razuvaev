@@ -79,6 +79,56 @@ export class SettingsService {
     this.db = new DatabaseSync(dbPath);
     this.db.exec(SCHEMA);
     this.seedFromJsonIfEmpty();
+    this.migrateCharleroiCase();
+  }
+
+  private migrateCharleroiCase(): void {
+    const version = () => (this.db.prepare('PRAGMA user_version').get() as { user_version: number }).user_version;
+    if (version() >= 1) return;
+
+    this.db.exec('BEGIN IMMEDIATE');
+    try {
+      const { biography, projects } = this.getAll() as {
+        biography: { iso: string; categories?: string[] }[];
+        projects: { iso: string; items: any[]; archive?: any[] }[];
+      };
+      if (version() < 1 && projects.some(group => group.items.some(item => /^(breloc|брелок)$/i.test(item.info?.title?.trim())))) {
+        const insert = (group: (typeof projects)[number]) => {
+          if ([...group.items, ...(group.archive || [])].some(item => item.id === 'charleroi')) return;
+          const categories = biography.find(bio => bio.iso === group.iso)?.categories;
+          const fallback = group.iso === 'ru'
+            ? ['Коммуникация', 'Брендинг', 'Личный проект']
+            : group.iso === 'sr' ? ['Комуникација', 'Брендирање', 'Лични пројекат'] : ['Communication', 'Branding', 'Pet Project'];
+          group.items.unshift({
+            id: 'charleroi',
+            info: { title: 'Charleroi', year: '2026', link: '', images: [{ link: '/assets/charleroi/cover.png' }] },
+            rules: { details: true, nda: false, listing: 'default' },
+            details: {
+              content: [{ title: '', text: '' }],
+              blocks: [],
+              tags: [1, 5, 6].map((index, i) => categories?.[index] || fallback[i]),
+              theme: { background: '#000000', textColor: '#ffffff', accentColor: '#ff6a00' },
+            },
+          });
+        };
+        for (const group of projects) {
+          insert(group);
+          this.setProjects(group.iso, group.items, group.archive);
+        }
+        const draft = this.db.prepare('SELECT data FROM project_workspace WHERE id = 1').get() as { data: string } | undefined;
+        if (draft) {
+          const groups = JSON.parse(draft.data) as typeof projects;
+          groups.forEach(insert);
+          this.db.prepare('UPDATE project_workspace SET data = ?, revision = revision + 1, updated_at = ? WHERE id = 1')
+            .run(JSON.stringify(groups), new Date().toISOString());
+        }
+        this.db.exec('PRAGMA user_version = 1');
+      }
+      this.db.exec('COMMIT');
+    } catch (error) {
+      this.db.exec('ROLLBACK');
+      throw error;
+    }
   }
 
   private seedFromJsonIfEmpty(): void {
