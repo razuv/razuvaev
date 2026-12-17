@@ -101,6 +101,11 @@ onUnmounted(() => cleanup?.());
     <p class="copy">Charleroi хорошо работает там, где типографика сама держит композицию: в ярких заголовках, на футбольной форме, в логотипах и графике для событий. Короткая надпись собирается в плотную форму, а узкие пропорции дают длинному заголовку больше места в строке.</p>
     <section class="pricing" id="prices" aria-labelledby="prices-title">
       <h2 id="prices-title">Приобрести шрифт Charleroi</h2>
+      <p class="purchase-description">
+        {{ locale === 'ru'
+          ? 'Charleroi — цифровой шрифт с латиницей и кириллицей. Покупка даёт неисключительную коммерческую лицензию на выбранные начертания и доступ к файлам OTF, WOFF и WOFF2.'
+          : 'Charleroi is a digital typeface with Latin and Cyrillic support. Your purchase includes a non-exclusive commercial license for the selected styles and access to OTF, WOFF and WOFF2 files.' }}
+      </p>
       <div class="offers">
         <article class="offer offer-single" aria-label="Одно начертание">
           <div class="price display face-slanted">1999 ₽</div>
@@ -134,6 +139,20 @@ onUnmounted(() => cleanup?.());
           <a class="pill" href="/assets/charleroi/Charleroi-Trial.zip" download="Charleroi-Trial.zip">Скачать триал</a>
         </div>
       </footer>
+      <section class="purchase-legal" aria-labelledby="seller-title">
+        <h3 id="seller-title">{{ locale === 'ru' ? 'Реквизиты продавца' : 'Seller details' }}</h3>
+        <p lang="ru">ИП Разуваев Алексей Сергеевич</p>
+        <dl lang="ru">
+          <div><dt>ИНН</dt><dd>772457917347</dd></div>
+          <div><dt>ОГРНИП</dt><dd>324774600505638</dd></div>
+          <div><dt>Адрес для обращений</dt><dd>115583, Россия, г. Москва, ул. Воронежская, д. 8 к. 1, кв. 57</dd></div>
+          <div><dt>Электронная почта</dt><dd><a href="mailto:alexey@razuvaev.me">alexey@razuvaev.me</a></dd></div>
+        </dl>
+        <nav class="purchase-documents" :aria-label="locale === 'ru' ? 'Документы для покупки' : 'Purchase documents'">
+          <a href="/assets/charleroi/offer.html">{{ locale === 'ru' ? 'Публичная оферта' : 'Public offer (Russian)' }}</a>
+          <a href="/assets/charleroi/privacy.html">{{ locale === 'ru' ? 'Политика обработки персональных данных' : 'Privacy policy (Russian)' }}</a>
+        </nav>
+      </section>
     </section>
   </div>
   <CaseNavigation v-if="!previewLanguage" :current-index="currentIndex" />

@@ -223,6 +223,33 @@
   text-decoration: none;
 }
 .charleroi-case .price-foot .pill:hover { background: var(--pill-hover); }
+.charleroi-case .purchase-description {
+  margin-top: 12px;
+  color: var(--copy);
+  font-size: 16px;
+  line-height: 24px;
+}
+.charleroi-case .purchase-legal {
+  margin-top: 32px;
+  padding-top: 20px;
+  border-top: 1px solid var(--divider);
+  color: var(--copy);
+  font-size: 14px;
+  line-height: 22px;
+  overflow-wrap: anywhere;
+}
+.charleroi-case .purchase-legal h3 {
+  margin-bottom: 8px;
+  color: var(--ink);
+  font-size: 18px;
+}
+.charleroi-case .purchase-legal p { color: inherit; }
+.charleroi-case .purchase-legal dl { display: grid; gap: 4px; margin: 8px 0 16px; }
+.charleroi-case .purchase-legal dl div { display: flex; flex-wrap: wrap; column-gap: 8px; }
+.charleroi-case .purchase-legal dt { color: var(--muted); }
+.charleroi-case .purchase-legal dd { margin: 0; }
+.charleroi-case .purchase-documents { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.charleroi-case .purchase-legal a { color: var(--ink); text-underline-offset: 3px; }
 @media (max-width: 700px) {
   .charleroi-page { padding-bottom: 24px; }
   .charleroi-case.frame { margin-top: 44px; }
