@@ -4,6 +4,7 @@ import CaseNavigation from '../components/ui/CaseNavigation.vue';
 import ContactFooter from '../components/ui/ContactFooter.vue';
 import { getLanguageIso } from '../utils/api';
 import { applyCharleroiLanguage, initializeCharleroi } from './charleroi-demo';
+import trialUrl from '../assets/fonts/charleroi/Charleroi-Trial.zip?url';
 
 const props = defineProps<{ currentIndex: number; previewLanguage?: string }>();
 
@@ -136,7 +137,7 @@ onUnmounted(() => cleanup?.());
         <small id="checkout-note">Покупка пока недоступна.</small>
         <div>
           <a class="pill" href="/assets/charleroi/Charleroi-Commercial-License.pdf" download="Charleroi-Commercial-License.pdf">Лицензия</a>
-          <a class="pill" href="/assets/charleroi/Charleroi-Trial.zip" download="Charleroi-Trial.zip">Скачать триал</a>
+          <a class="pill" :href="trialUrl" download="Charleroi-Trial.zip">Скачать триал</a>
         </div>
       </footer>
       <section class="purchase-legal" aria-labelledby="seller-title">

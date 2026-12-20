@@ -1,12 +1,12 @@
 @font-face {
   font-family: Charleroi;
-  src: url(/assets/charleroi/Charleroi-Variable.woff2) format("woff2");
+  src: url(../assets/fonts/charleroi/Charleroi-Variable.woff2) format("woff2");
   font-weight: 350 600;
   font-display: swap;
 }
-@font-face { font-family: "Charleroi Regular"; src: url(/assets/charleroi/Charleroi-Regular.woff2) format("woff2"); font-display: swap; }
-@font-face { font-family: "Charleroi Slanted"; src: url(/assets/charleroi/Charleroi-Slanted.woff2) format("woff2"); font-display: swap; }
-@font-face { font-family: "Charleroi Backslanted"; src: url(/assets/charleroi/Charleroi-Backslanted.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Charleroi Regular"; src: url(../assets/fonts/charleroi/Charleroi-Regular.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Charleroi Slanted"; src: url(../assets/fonts/charleroi/Charleroi-Slanted.woff2) format("woff2"); font-display: swap; }
+@font-face { font-family: "Charleroi Backslanted"; src: url(../assets/fonts/charleroi/Charleroi-Backslanted.woff2) format("woff2"); font-display: swap; }
 
 .charleroi-page { padding-bottom: 40px; }
 
