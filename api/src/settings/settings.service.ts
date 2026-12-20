@@ -80,6 +80,7 @@ export class SettingsService {
     this.db.exec(SCHEMA);
     this.seedFromJsonIfEmpty();
     this.migrateCharleroiCase();
+    this.migratePlaytools14();
   }
 
   private migrateCharleroiCase(): void {
@@ -124,6 +125,66 @@ export class SettingsService {
         }
         this.db.exec('PRAGMA user_version = 1');
       }
+      this.db.exec('COMMIT');
+    } catch (error) {
+      this.db.exec('ROLLBACK');
+      throw error;
+    }
+  }
+
+  private migratePlaytools14(): void {
+    const version = () => (this.db.prepare('PRAGMA user_version').get() as { user_version: number }).user_version;
+    if (version() >= 2) return;
+
+    this.db.exec('BEGIN IMMEDIATE');
+    try {
+      const projects = this.getAll().projects as { iso: string; items: any[]; archive?: any[] }[];
+      const update = (group: (typeof projects)[number]) => {
+        const project = [...group.items, ...(group.archive || [])].find(item =>
+          item.id === 'a828d87b-0d49-4bab-aa42-ddb9fbe25b91' || /^(playtools|плейтулз)$/i.test(item.info?.title?.trim()),
+        );
+        if (!project?.details?.blocks) return false;
+        if (project.details.blocks.some(block => block.id === 'playtools-1-4')) return false;
+
+        project.info.logo = '/assets/playtools/logo.svg';
+        const ru = group.iso === 'ru';
+        project.details.blocks.unshift({
+          id: 'playtools-1-4',
+          type: 'text',
+          title: 'Playtools 1.4',
+          text: ru
+            ? 'К версии 1.4 я пересобрал интерфейс редактора вокруг единой дизайн-системы. Панели, настройки и диалоги экспорта используют общие компоненты, токены, отступы, радиусы и состояния. Дизайн-система доступна в <a href="https://playtools.razuvaev.me/design/">интерактивном каталоге</a>.\n\nУлучшил кадрирование при экспорте PNG и сброс настроек объектов и рабочего пространства, добавил восстановление образцов. Геометрию можно экспортировать в OBJ, FBX и USDZ. Обновил логотип и добавил сербский (латиница) и японский языки к английскому и русскому.'
+            : 'For version 1.4, I rebuilt the editor interface around a shared design system. Panels, settings and export dialogs now use consistent components, tokens, spacing, radii and interaction states. The design system has its own <a href="https://playtools.razuvaev.me/design/">interactive catalog</a>.\n\nI refined PNG crop controls and object and workspace reset workflows, and added sample restoration. Models can be exported as OBJ, FBX and USDZ. I also refreshed the logo and added Serbian (Latin script) and Japanese alongside English and Russian.',
+        }, {
+          id: 'playtools-1-4-samples',
+          type: 'carousel',
+          title: ru ? 'Примеры материалов' : 'Material samples',
+          images: ['liquid-orbit', 'chrome-type', 'ink-bloom'].map(name => `/assets/playtools/${name}.png`),
+          caption: ru ? 'Образцы из библиотеки Playtools' : 'Samples from the Playtools library',
+          syncMedia: true,
+        });
+        for (const block of project.details.blocks) {
+          if (block.type === 'iframe' && block.iframe) {
+            block.iframe = block.iframe.replace('https://playtools.razuvaev.tv/', 'https://playtools.razuvaev.me/');
+          }
+        }
+        return true;
+      };
+
+      const draft = this.db.prepare('SELECT data FROM project_workspace WHERE id = 1').get() as { data: string } | undefined;
+      const changed = projects.filter(update);
+      const groups = draft ? JSON.parse(draft.data) as typeof projects : undefined;
+      const draftChanged = groups?.filter(update).length;
+      if (draft && (changed.length || draftChanged)) this.recordInitialHistory('project-workspace');
+      for (const group of changed) this.setProjects(group.iso, group.items, group.archive);
+      if (draftChanged) {
+        this.db.prepare('UPDATE project_workspace SET data = ?, revision = revision + 1, updated_at = ? WHERE id = 1')
+          .run(JSON.stringify(groups), new Date().toISOString());
+      }
+      if (draft && (changed.length || draftChanged)) this.recordHistory('project-workspace', 'Обновление кейса Playtools 1.4');
+      if (version() === 1 && projects.some(group => [...group.items, ...(group.archive || [])].some(item =>
+        item.details?.blocks?.some(block => block.id === 'playtools-1-4'),
+      ))) this.db.exec('PRAGMA user_version = 2');
       this.db.exec('COMMIT');
     } catch (error) {
       this.db.exec('ROLLBACK');
