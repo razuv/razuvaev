@@ -36,7 +36,7 @@ onUnmounted(() => cleanup?.());
       <figure><img src="/assets/charleroi/specimen-poster.png" width="979" height="1240" alt="Красная афиша Yousuke Yukimatsu с вертикальным набором Charleroi" loading="lazy"></figure>
       <figure><img src="/assets/charleroi/specimen-languages.png" width="979" height="1241" alt="Образцы набора на разных языках над фасадом ратуши" loading="lazy"></figure>
     </div>
-    <p class="copy">В семействе три статических начертания — Regular, Slanted и Backslanted. В вариативной версии толщину можно менять от 350 до 600, а наклон — до десяти градусов в каждую сторону. В версии 1.009 обновлены формы Ж/ж, К/к и латинских K/k, кернинг и вертикальные метрики. Набор символов вырос почти вдвое благодаря расширенной поддержке латиницы, кириллицы и европейских диакритических знаков.</p>
+    <p class="copy">В семействе три статических начертания — Regular, Slanted и Backslanted. В вариативной версии толщину можно менять от 350 до 600, а наклон — до десяти градусов в каждую сторону. Так можно подобрать рисунок под конкретное слово, номер или логотип и сохранить общий характер шрифта в разных материалах.</p>
     <section class="demo" id="tester" aria-labelledby="tester-title">
       <h2 class="sr-only" id="tester-title">Интерактивное демо шрифта</h2>
       <div class="demo-bar">
@@ -57,7 +57,7 @@ onUnmounted(() => cleanup?.());
           </label>
           <label class="select-picker">
             <select data-slot="native-select" class="select" id="preset" aria-label="Текст образца">
-              <option value="headline">Заголовок</option><option value="jersey">Номер</option><option value="serbian">Сербская кириллица</option><option value="latin">Латиница</option><option value="diacritics">Диакритика</option><option value="" disabled>Свой текст</option>
+              <option value="headline">Заголовок</option><option value="jersey">Номер</option><option value="serbian">Сербская кириллица</option><option value="latin">Латиница</option><option value="" disabled>Свой текст</option>
             </select>
           </label>
         </div>
@@ -77,7 +77,7 @@ onUnmounted(() => cleanup?.());
         </div>
       </div>
       <div id="demo-glyph" role="tabpanel" aria-labelledby="demo-glyph-tab" hidden>
-        <p class="glyph-intro">Расширенная латиница и кириллица, цифры, диакритические и другие знаки. В кириллицу входят сербские, украинские и белорусские буквы.</p>
+        <p class="glyph-intro">Латиница, кириллица, цифры и знаки. В кириллицу входят сербские, украинские и белорусские буквы.</p>
         <div class="glyph-browser card">
           <div class="glyph-toolbar">
             <div data-slot="tabs-list" class="tabs glyph-tabs" role="tablist" aria-label="Группа символов">
@@ -136,7 +136,7 @@ onUnmounted(() => cleanup?.());
         <small id="checkout-note">Покупка пока недоступна.</small>
         <div>
           <a class="pill" href="/assets/charleroi/Charleroi-Commercial-License.pdf" download="Charleroi-Commercial-License.pdf">Лицензия</a>
-          <a class="pill" href="/assets/charleroi/Charleroi-Trial.zip" download="Charleroi-1.009-Trial.zip">Скачать триал</a>
+          <a class="pill" href="/assets/charleroi/Charleroi-Trial.zip" download="Charleroi-Trial.zip">Скачать триал</a>
         </div>
       </footer>
       <section class="purchase-legal" aria-labelledby="seller-title">

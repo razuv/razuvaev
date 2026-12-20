@@ -134,41 +134,48 @@ export class SettingsService {
 
   private migratePlaytools14(): void {
     const version = () => (this.db.prepare('PRAGMA user_version').get() as { user_version: number }).user_version;
-    if (version() >= 2) return;
+    if (version() >= 3) return;
 
     this.db.exec('BEGIN IMMEDIATE');
     try {
       const projects = this.getAll().projects as { iso: string; items: any[]; archive?: any[] }[];
+      const screenshots = new Map([
+        ['/media/1789120609900-27581da8-055e-46c2-9994-33515c51705b.png', '/assets/playtools/editor-1.4.jpg'],
+        ['/media/1789120629011-6efac5b9-a74d-49ab-8595-0433edd26980.png', '/assets/playtools/export-1.4.jpg'],
+      ]);
+      let found = false;
       const update = (group: (typeof projects)[number]) => {
         const project = [...group.items, ...(group.archive || [])].find(item =>
           item.id === 'a828d87b-0d49-4bab-aa42-ddb9fbe25b91' || /^(playtools|плейтулз)$/i.test(item.info?.title?.trim()),
         );
         if (!project?.details?.blocks) return false;
-        if (project.details.blocks.some(block => block.id === 'playtools-1-4')) return false;
+        found = true;
+        let changed = false;
 
-        project.info.logo = '/assets/playtools/logo.svg';
-        const ru = group.iso === 'ru';
-        project.details.blocks.unshift({
-          id: 'playtools-1-4',
-          type: 'text',
-          title: 'Playtools 1.4',
-          text: ru
-            ? 'К версии 1.4 я пересобрал интерфейс редактора вокруг единой дизайн-системы. Панели, настройки и диалоги экспорта используют общие компоненты, токены, отступы, радиусы и состояния. Дизайн-система доступна в <a href="https://playtools.razuvaev.me/design/">интерактивном каталоге</a>.\n\nУлучшил кадрирование при экспорте PNG и сброс настроек объектов и рабочего пространства, добавил восстановление образцов. Геометрию можно экспортировать в OBJ, FBX и USDZ. Обновил логотип и добавил сербский (латиница) и японский языки к английскому и русскому.'
-            : 'For version 1.4, I rebuilt the editor interface around a shared design system. Panels, settings and export dialogs now use consistent components, tokens, spacing, radii and interaction states. The design system has its own <a href="https://playtools.razuvaev.me/design/">interactive catalog</a>.\n\nI refined PNG crop controls and object and workspace reset workflows, and added sample restoration. Models can be exported as OBJ, FBX and USDZ. I also refreshed the logo and added Serbian (Latin script) and Japanese alongside English and Russian.',
-        }, {
-          id: 'playtools-1-4-samples',
-          type: 'carousel',
-          title: ru ? 'Примеры материалов' : 'Material samples',
-          images: ['liquid-orbit', 'chrome-type', 'ink-bloom'].map(name => `/assets/playtools/${name}.png`),
-          caption: ru ? 'Образцы из библиотеки Playtools' : 'Samples from the Playtools library',
-          syncMedia: true,
-        });
-        for (const block of project.details.blocks) {
-          if (block.type === 'iframe' && block.iframe) {
-            block.iframe = block.iframe.replace('https://playtools.razuvaev.tv/', 'https://playtools.razuvaev.me/');
-          }
+        // Undo the additional content introduced by the previous migration, if it ran.
+        const addedBlocks = new Set(['playtools-1-4', 'playtools-1-4-samples']);
+        const blocks = project.details.blocks.filter(block => !addedBlocks.has(block.id));
+        const previousLogo = project.info.logo === '/assets/playtools/logo.svg';
+        if (previousLogo) {
+          project.info.logo = '/media/1791382970705-64fa727e-47f1-4346-b7fd-9b89242db849.svg';
+          changed = true;
         }
-        return true;
+        if (blocks.length !== project.details.blocks.length || previousLogo) {
+          project.details.blocks = blocks;
+          for (const block of blocks) {
+            if (block.type === 'iframe' && block.iframe?.includes('https://playtools.razuvaev.me/?embed=1#g.H4sIAAAAAAAAE11S227aQBD9')) {
+              block.iframe = block.iframe.replace('https://playtools.razuvaev.me/', 'https://playtools.razuvaev.tv/');
+            }
+          }
+          changed = true;
+        }
+
+        for (const block of blocks) {
+          if (block.type !== 'image' || !block.images?.some(image => screenshots.has(image))) continue;
+          block.images = block.images.map(image => screenshots.get(image) || image);
+          changed = true;
+        }
+        return changed;
       };
 
       const draft = this.db.prepare('SELECT data FROM project_workspace WHERE id = 1').get() as { data: string } | undefined;
@@ -181,10 +188,8 @@ export class SettingsService {
         this.db.prepare('UPDATE project_workspace SET data = ?, revision = revision + 1, updated_at = ? WHERE id = 1')
           .run(JSON.stringify(groups), new Date().toISOString());
       }
-      if (draft && (changed.length || draftChanged)) this.recordHistory('project-workspace', 'Обновление кейса Playtools 1.4');
-      if (version() === 1 && projects.some(group => [...group.items, ...(group.archive || [])].some(item =>
-        item.details?.blocks?.some(block => block.id === 'playtools-1-4'),
-      ))) this.db.exec('PRAGMA user_version = 2');
+      if (draft && (changed.length || draftChanged)) this.recordHistory('project-workspace', 'Обновление скриншотов Playtools');
+      if (found && version() >= 1) this.db.exec('PRAGMA user_version = 3');
       this.db.exec('COMMIT');
     } catch (error) {
       this.db.exec('ROLLBACK');

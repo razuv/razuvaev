@@ -4,7 +4,7 @@ const englishCopy = {
   text: {
     ".intro": "Charleroi is a condensed display sans serif with a compact, dynamic rhythm. Its tall proportions and broad strokes bring sharp corners and soft curves together. The details stand out at large sizes, when a word spans the width of a poster or a number takes up nearly the entire back of a jersey.",
     ".specimen-jersey + .copy": "Charleroi is built around movement. The narrow letters set a quick rhythm even in the upright style, while the slant changes the direction of the whole line. Shared proportions and strokes tie Latin and Cyrillic together. The numerals carry that same energy and can anchor a composition on their own.",
-    ".gallery + .copy": "The family comes in three static styles: Regular, Slanted and Backslanted. The variable font runs from 350 to 600 in weight and up to 10 degrees in either direction. Version 1.009 revises Cyrillic Ж/ж and К/к as well as Latin K/k, and refines kerning and vertical metrics. The character set has nearly doubled through expanded Latin, Cyrillic and European diacritic support.",
+    ".gallery + .copy": "The family comes in three static styles: Regular, Slanted and Backslanted. The variable font runs from 350 to 600 in weight and up to 10 degrees in either direction. You can tune a word, number or logo to suit the composition while keeping a consistent look across applications.",
     "#tester-title": "Interactive type demo",
     "#demo-type-tab": "Type tester",
     "#demo-glyph-tab": "Glyphs",
@@ -12,13 +12,12 @@ const englishCopy = {
     "#preset option[value=jersey]": "Jersey number",
     "#preset option[value=serbian]": "Serbian Cyrillic",
     "#preset option[value=latin]": "Latin",
-    "#preset option[value=diacritics]": "Diacritics",
     '#preset option[value=""]': "Your text",
     "#size-label": "Size",
     "#weight-label": "Weight",
     "#slant-label": "Slant",
     "#reset": "Reset",
-    ".glyph-intro": "Extended Latin and Cyrillic, numerals, diacritics and other symbols. Cyrillic includes Serbian, Ukrainian and Belarusian letters.",
+    ".glyph-intro": "Latin and Cyrillic letters, numerals and symbols. Cyrillic includes Serbian, Ukrainian and Belarusian letters.",
     "#tab-latin": "Latin",
     "#tab-cyrillic": "Cyrillic",
     "#tab-digits": "Numerals",
@@ -636,7 +635,6 @@ export function initializeCharleroi(root, locale) {
     jersey: "CHARLEROI\n11",
     serbian: "Довиђења\nЉубав, кућа, ноћ",
     latin: "CHARLEROI\nAT FULL SPEED",
-    diacritics: "ŽLUŤOUČKÝ KŮŇ\nČAŠA, ĆUP, ŒUVRE",
   };
   function showPreset() {
     const text = Object.prototype.hasOwnProperty.call(baseTexts, preset.value) ? baseTexts[preset.value] : undefined;
