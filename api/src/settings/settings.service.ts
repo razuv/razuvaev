@@ -81,6 +81,7 @@ export class SettingsService {
     this.seedFromJsonIfEmpty();
     this.migrateCharleroiCase();
     this.migratePlaytools14();
+    this.migratePlaytoolsEmbed();
   }
 
   private migrateCharleroiCase(): void {
@@ -162,11 +163,6 @@ export class SettingsService {
         }
         if (blocks.length !== project.details.blocks.length || previousLogo) {
           project.details.blocks = blocks;
-          for (const block of blocks) {
-            if (block.type === 'iframe' && block.iframe?.includes('https://playtools.razuvaev.me/?embed=1#g.H4sIAAAAAAAAE11S227aQBD9')) {
-              block.iframe = block.iframe.replace('https://playtools.razuvaev.me/', 'https://playtools.razuvaev.tv/');
-            }
-          }
           changed = true;
         }
 
@@ -190,6 +186,47 @@ export class SettingsService {
       }
       if (draft && (changed.length || draftChanged)) this.recordHistory('project-workspace', 'Обновление скриншотов Playtools');
       if (found && version() >= 1) this.db.exec('PRAGMA user_version = 3');
+      this.db.exec('COMMIT');
+    } catch (error) {
+      this.db.exec('ROLLBACK');
+      throw error;
+    }
+  }
+
+  private migratePlaytoolsEmbed(): void {
+    const { user_version } = this.db.prepare('PRAGMA user_version').get() as { user_version: number };
+    if (user_version >= 4) return;
+
+    this.db.exec('BEGIN IMMEDIATE');
+    try {
+      const projects = this.getAll().projects as { iso: string; items: any[]; archive?: any[] }[];
+      const repair = (group: (typeof projects)[number]) => {
+        let changed = false;
+        for (const project of [...group.items, ...(group.archive || [])]) {
+          if (project.id !== 'a828d87b-0d49-4bab-aa42-ddb9fbe25b91' && !/^(playtools|плейтулз)$/i.test(project.info?.title?.trim())) continue;
+          for (const block of project.details?.blocks || []) {
+            if (block.type !== 'iframe' || typeof block.iframe !== 'string') continue;
+            const corrected = block.iframe.replace(/https:\/\/playtools\.razuvaev\.tv\//gi, 'https://playtools.razuvaev.me/');
+            if (corrected === block.iframe) continue;
+            block.iframe = corrected;
+            changed = true;
+          }
+        }
+        return changed;
+      };
+      const draft = this.db.prepare('SELECT data FROM project_workspace WHERE id = 1').get() as { data: string } | undefined;
+      const changed = projects.filter(repair);
+      const groups = draft ? JSON.parse(draft.data) as typeof projects : undefined;
+      const draftChanged = groups?.filter(repair).length;
+      if (draft && (changed.length || draftChanged)) this.recordInitialHistory('project-workspace');
+      for (const group of changed) this.setProjects(group.iso, group.items, group.archive);
+      if (draftChanged) {
+        this.db.prepare('UPDATE project_workspace SET data = ?, revision = revision + 1, updated_at = ? WHERE id = 1')
+          .run(JSON.stringify(groups), new Date().toISOString());
+      }
+      if (draft && (changed.length || draftChanged)) this.recordHistory('project-workspace', 'Исправление Embed Playtools');
+      // Do not skip earlier migrations if this is an empty or partially seeded database.
+      if (user_version >= 3) this.db.exec('PRAGMA user_version = 4');
       this.db.exec('COMMIT');
     } catch (error) {
       this.db.exec('ROLLBACK');

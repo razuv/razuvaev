@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
 import { SettingsService } from '../dist/settings/settings.service.js';
 import { AppController } from '../dist/app.controller.js';
 const root=mkdtempSync(join(tmpdir(),'portfolio-workspace-test-'));
@@ -127,6 +128,45 @@ test('Charleroi migrates into the first position without publishing existing dra
     assert.deepEqual(reloaded.published.map(group => group.items.map(item => item.id)), [
       ['breloc', 'charleroi'], ['breloc', 'charleroi'],
     ]);
+  } finally {
+    process.env.SETTINGS_DB_PATH = previousDb;
+    process.env.SETTINGS_PATH = previousPath;
+    rmSync(migrationRoot, { recursive: true, force: true });
+  }
+});
+test('Playtools embed migration repairs published and draft URLs without changing the saved scene', () => {
+  const migrationRoot = mkdtempSync(join(tmpdir(), 'portfolio-playtools-'));
+  const previousDb = process.env.SETTINGS_DB_PATH;
+  const previousPath = process.env.SETTINGS_PATH;
+  try {
+    process.env.SETTINGS_DB_PATH = join(migrationRoot, 'settings.db');
+    process.env.SETTINGS_PATH = join(migrationRoot, 'absent.json');
+    const legacy = new SettingsService();
+    legacy.setLanguages([{ iso: 'en', name: 'English' }, { iso: 'ru', name: 'Русский' }]);
+    const original = 'https://playtools.razuvaev.tv/?embed=1#g.saved-scene';
+    const fixed = 'https://playtools.razuvaev.me/?embed=1#g.saved-scene';
+    for (const [iso, title] of [['en', 'Playtools'], ['ru', 'Плейтулз']]) {
+      legacy.setProjects(iso, [{ id: 'a828d87b-0d49-4bab-aa42-ddb9fbe25b91', info: { title }, details: { blocks: [
+        { id: 'embed', type: 'iframe', iframe: original },
+        { id: 'other', type: 'iframe', iframe: 'https://example.com/unchanged' },
+      ] } }], []);
+    }
+    const draft = legacy.getProjectWorkspace();
+    draft.groups[0].items[0].details.blocks[0].iframe = `<iframe src="${original}" title="Draft"></iframe>`;
+    const saved = legacy.saveProjectWorkspace(draft.groups, draft.revision);
+    const db = new DatabaseSync(process.env.SETTINGS_DB_PATH);
+    db.exec('PRAGMA user_version = 3');
+    db.close();
+
+    const migrated = new SettingsService().getProjectWorkspace();
+    for (const group of migrated.published) {
+      assert.equal(group.items[0].details.blocks[0].iframe, fixed);
+      assert.equal(group.items[0].details.blocks[1].iframe, 'https://example.com/unchanged');
+    }
+    assert.equal(migrated.groups[0].items[0].details.blocks[0].iframe, `<iframe src="${fixed}" title="Draft"></iframe>`);
+    assert.equal(migrated.groups[1].items[0].details.blocks[0].iframe, fixed);
+    assert.equal(migrated.revision, saved.revision + 1);
+    assert.deepEqual(new SettingsService().getProjectWorkspace(), migrated);
   } finally {
     process.env.SETTINGS_DB_PATH = previousDb;
     process.env.SETTINGS_PATH = previousPath;
